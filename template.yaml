@@ -1,0 +1,43 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Mental Health Insights Serverless App with SQLite
+
+Globals:
+  Function:
+    Timeout: 10
+    Runtime: python3.12
+
+Resources:
+
+  # Lambda: Current mental health insights
+  MentalInsightsLambda:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: py-lambda/
+      Handler: app.lambda_handler
+      Events:
+        GetInsightsApi:
+          Type: Api
+          Properties:
+            Path: /mental-insights
+            Method: get
+
+  # Lambda: Historical daily insights from SQLite
+  HistoryInsightsLambda:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: py-lambda/
+      Handler: app_history.lambda_handler
+      Events:
+        GetHistoryApi:
+          Type: Api
+          Properties:
+            Path: /mental-insights/history
+            Method: get
+
+
+Outputs:
+  ApiUrl:
+    Description: "API Gateway endpoint"
+    Value:
+      Fn::Sub: "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod"
